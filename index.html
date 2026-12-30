@@ -298,6 +298,38 @@
   .cta:active { transform: translateY(0) scale(.98); }
   .cta:focus-visible { outline: 2px solid rgba(255, 215, 110, .9); outline-offset: 3px; }
 
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .shortcuts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: clamp(12px, 3vw, 13px);
+    letter-spacing: .12em;
+    text-decoration: none;
+    color: rgba(216, 229, 255, .8);
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid rgba(160, 190, 255, .22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform .18s ease, border-color .25s ease, color .25s ease, background .25s ease;
+  }
+  .shortcuts a svg { width: 15px; height: 15px; flex: none; }
+  .shortcuts a:hover {
+    transform: translateY(-2px);
+    color: #ffe7ab;
+    border-color: rgba(255, 215, 110, .5);
+    background: rgba(255, 190, 80, .1);
+  }
+  .shortcuts a:active { transform: translateY(0) scale(.97); }
+
   .footer {
     position: relative;
     z-index: 3;
@@ -590,6 +622,17 @@
     点亮祝福
     <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.7 6.2 5.1 10.6 12 12-6.9 1.4-11.3 5.8-12 12-.7-6.2-5.1-10.6-12-12C6.9 10.6 11.3 6.2 12 0z"/></svg>
   </button>
+
+  <nav class="shortcuts" aria-label="更多玩法">
+    <a href="fireworks.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.4"/></svg>
+      烟花秀
+    </a>
+    <a href="blessing.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M6.5 8v11.5h11V8"/><path d="M9.5 8V5.6h5V8"/></svg>
+      新年签
+    </a>
+  </nav>
 </main>
 
 <footer class="footer">
@@ -1205,7 +1248,7 @@
   });
 
   document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('.cta, .guestbook, .toolbar, .modal, .footer')) return;
+    if (e.target.closest && e.target.closest('.cta, .shortcuts, .guestbook, .toolbar, .modal, .footer')) return;
     launch(e.clientX, Math.max(e.clientY, H * 0.12));
   });
 
