@@ -695,6 +695,8 @@
   </div>
 </div>
 
+<audio id="bgm" src="bgm.mp4" loop preload="none" hidden></audio>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <script>
@@ -1254,10 +1256,21 @@
     }
   }
 
+  var boomCount = 0;
+  var bgm = document.getElementById('bgm');
+
   document.getElementById('boom').addEventListener('click', function (e) {
     e.stopPropagation();
     burst(5);
     if (navigator.vibrate) navigator.vibrate(28);
+
+    boomCount++;
+    if (boomCount === 30 && bgm) {
+      bgm.volume = 0.7;
+      var pr = bgm.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      toast('点亮 30 次 · 背景音乐开启');
+    }
   });
 
   document.addEventListener('pointerdown', function (e) {
