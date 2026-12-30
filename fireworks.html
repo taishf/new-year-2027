@@ -157,30 +157,30 @@
   }
 
   function burst(x, y, color, big) {
-    var n = big ? (150 + ((Math.random() * 90) | 0)) : (45 + ((Math.random() * 40) | 0));
+    var n = big ? (88 + ((Math.random() * 48) | 0)) : (28 + ((Math.random() * 24) | 0));
     var ring = Math.random() < (big ? 0.6 : 0.4);
-    var sp0 = big ? rand(3.2, 6.4) : rand(1.8, 3.6);
+    var sp0 = big ? rand(2.0, 4.0) : rand(1.2, 2.4);
     var main = Math.random() < 0.4 ? color : pickColor();
     var alt = pickColor();
     for (var i = 0; i < n; i++) {
       var a = Math.PI * 2 * i / n + rand(-0.06, 0.06);
-      var sp = ring ? sp0 : rand(0.8, sp0 + 1.8);
+      var sp = ring ? sp0 : rand(0.6, sp0 + 1.2);
       var c = (i % 8 === 0) ? '#ffffff' : (i % 4 === 0 ? alt : main);
       parts.push({
         x: x, y: y, px: x, py: y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 1, decay: rand(0.007, 0.016),
-        color: c, size: rand(1, big ? 3 : 2.4),
+        life: 1, decay: rand(0.009, 0.018),
+        color: c, size: rand(1, big ? 2.2 : 1.8),
         glim: Math.random() < 0.4,
         trail: big && Math.random() < 0.5
       });
     }
-    for (var k = 0; k < (big ? 26 : 10); k++) {
+    for (var k = 0; k < (big ? 16 : 6); k++) {
       parts.push({
         x: x, y: y, px: x, py: y,
-        vx: rand(-2, 2), vy: rand(-2, 2),
-        life: 1, decay: rand(0.02, 0.045),
-        color: '#ffffff', size: rand(1, 2),
+        vx: rand(-1.6, 1.6), vy: rand(-1.6, 1.6),
+        life: 1, decay: rand(0.025, 0.05),
+        color: '#ffffff', size: rand(1, 1.8),
         glim: false, trail: false
       });
     }
