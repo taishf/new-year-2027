@@ -778,12 +778,15 @@
 
   function Spark(x, y, vx, vy, color, life, size) {
     this.x = x; this.y = y;
+    this.px = x; this.py = y;
     this.vx = vx; this.vy = vy;
     this.color = color;
     this.life = life; this.max = life;
     this.size = size;
   }
   Spark.prototype.update = function (dt) {
+    this.px = this.x;
+    this.py = this.y;
     this.vy += 46 * dt;
     var drag = Math.pow(0.93, dt * 60);
     this.vx *= drag;
@@ -821,24 +824,24 @@
   };
 
   function explode(x, y, color) {
-    var n = 34 + ((Math.random() * 30) | 0);
-    var ring = Math.random() < 0.5;
+    var n = 42 + ((Math.random() * 34) | 0);
     var main = Math.random() < 0.45 ? color : pickColor();
     var alt = pickColor();
     for (var i = 0; i < n; i++) {
+      /* 粒子散射：方向随机，速度错落，中心密、外缘疏 */
       var a = Math.random() * Math.PI * 2;
-      var sp = ring ? 92 + Math.random() * 38 : 28 + Math.random() * 128;
-      var life = 0.9 + Math.random() * 0.85;
+      var sp = 22 + Math.pow(Math.random(), 0.6) * 200;
       sparks.push(new Spark(
-        x, y,
+        x + (Math.random() - 0.5) * 8,
+        y + (Math.random() - 0.5) * 8,
         Math.cos(a) * sp,
-        Math.sin(a) * sp,
+        Math.sin(a) * sp * 0.9,
         i % 5 === 0 ? alt : main,
-        life,
-        1 + Math.random() * 1.2
+        0.75 + Math.random() * 0.95,
+        0.9 + Math.random() * 1.1
       ));
     }
-    flashes.push({ x: x, y: y, life: 0.28, max: 0.28 });
+    flashes.push({ x: x, y: y, life: 0.22, max: 0.22 });
 
     if (sparks.length > 3000) sparks.splice(0, sparks.length - 3000);
     boomSound();
@@ -924,8 +927,18 @@
       var alpha = t * t;
       var s = p.size * (0.45 + t * 0.55);
       ctx.globalAlpha = alpha;
+      /* 散射拖尾 */
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(0.7, s * 0.85);
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      /* 粒子核心 */
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.6, s * 0.5), 0, Math.PI * 2);
+      ctx.fill();
     }
 
     for (var k = flashes.length - 1; k >= 0; k--) {
@@ -933,7 +946,7 @@
       f.life -= dt;
       if (f.life <= 0) { flashes.splice(k, 1); continue; }
       var fa = f.life / f.max;
-      var rad = 86 + (1 - fa) * 84;
+      var rad = 58 + (1 - fa) * 62;
       var g2 = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
       g2.addColorStop(0, 'rgba(255,255,255,' + (0.5 * fa * fa).toFixed(3) + ')');
       g2.addColorStop(0.4, 'rgba(255,214,140,' + (0.16 * fa).toFixed(3) + ')');
