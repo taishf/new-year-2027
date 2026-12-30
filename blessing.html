@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1230">
+<title>新年签 · 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧧</text></svg>">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 32px 24px;
+    text-align: center;
+    overflow-x: hidden;
+    color: #eaf1ff;
+    background:
+      radial-gradient(900px 620px at 50% -8%, rgba(70, 108, 255, .30), transparent 62%),
+      radial-gradient(760px 520px at 88% 108%, rgba(158, 86, 255, .20), transparent 60%),
+      linear-gradient(180deg, #04060f 0%, #0d1230 52%, #070a1c 100%);
+    background-attachment: fixed;
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: .42em;
+    padding-left: .42em;
+    color: rgba(196, 214, 255, .6);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 9vw, 62px);
+    font-weight: 800;
+    letter-spacing: .08em;
+    padding-left: .08em;
+    background: linear-gradient(180deg, #fff7d6 6%, #ffd76e 54%, #ffb02e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 10px 34px rgba(255, 180, 60, .32));
+  }
+
+  .card {
+    width: min(90vw, 430px);
+    min-height: 244px;
+    padding: 30px 24px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: linear-gradient(160deg, rgba(30, 38, 82, .92), rgba(12, 16, 38, .96));
+    border: 1px solid rgba(255, 215, 110, .3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 76px -30px rgba(0, 0, 0, .9);
+  }
+  .card.flip { animation: flip .6s cubic-bezier(.2, .9, .3, 1.3); }
+  @keyframes flip {
+    from { transform: rotateX(85deg) scale(.9); opacity: .2; }
+    to   { transform: rotateX(0) scale(1); opacity: 1; }
+  }
+  .grade {
+    font-size: clamp(38px, 11vw, 60px);
+    font-weight: 800;
+    letter-spacing: .1em;
+    padding-left: .1em;
+    background: linear-gradient(180deg, #fff7d6, #ffd76e 58%, #ffb02e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .verse {
+    font-size: clamp(16px, 4vw, 20px);
+    line-height: 1.7;
+    letter-spacing: .05em;
+    color: #f2f6ff;
+  }
+  .meaning {
+    font-size: 13px;
+    line-height: 1.65;
+    color: rgba(200, 215, 255, .62);
+  }
+
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    cursor: pointer;
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 224, 150, .7);
+    color: #3a2600;
+    background: linear-gradient(180deg, #ffeeb4, #ffcd5c 55%, #ffb02e);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 16px 38px -18px rgba(255, 176, 46, .95);
+    transition: transform .15s ease, filter .2s ease;
+  }
+  button:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  button:active { transform: scale(.97); }
+  button.ghost {
+    color: #e4edff;
+    font-weight: 500;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(160, 190, 255, .28);
+    box-shadow: none;
+  }
+  button.ghost:hover { border-color: rgba(255, 215, 110, .45); }
+
+  a.back {
+    color: rgba(210, 225, 255, .68);
+    text-decoration: none;
+    font-size: 14px;
+    letter-spacing: .1em;
+    transition: color .2s ease;
+  }
+  a.back:hover { color: #ffd76e; }
+
+  .toast-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: max(28px, 6vh);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .toast {
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: #ffe7ab;
+    background: rgba(16, 22, 46, .92);
+    border: 1px solid rgba(255, 215, 110, .28);
+    box-shadow: 0 20px 50px -30px #000;
+    animation: toastIn .3s ease;
+    white-space: nowrap;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .toast.out { opacity: 0; transform: translateY(-8px); transition: opacity .3s ease, transform .3s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card.flip { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <p class="eyebrow">NEW YEAR FORTUNE · 2027</p>
+  <h1>新年签</h1>
+
+  <div class="card" id="card">
+    <div class="grade" id="grade">摇一摇</div>
+    <div class="verse" id="verse">点击下方按钮，抽取你的新年签</div>
+    <div class="meaning" id="meaning">愿新年，胜旧年。</div>
+  </div>
+
+  <div class="row">
+    <button id="drawBtn" type="button">抽一支新年签</button>
+    <button id="shareBtn" type="button" class="ghost">复制祝福</button>
+  </div>
+  <a class="back" href="index.html">← 返回首页</a>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SIGNS = [
+    { grade: '上上签', verse: '一元复始，万象更新', meaning: '新的一年诸事顺遂，所愿皆成。' },
+    { grade: '上上签', verse: '春风得意，前程似锦', meaning: '事业学业节节高，好事将近。' },
+    { grade: '上上签', verse: '岁岁常欢愉，年年皆胜意', meaning: '平安喜乐，福气常伴左右。' },
+    { grade: '上 签', verse: '山高路远，来日方长', meaning: '不必着急，好事正在赶来的路上。' },
+    { grade: '上 签', verse: '心之所向，素履以往', meaning: '认定的事，就勇敢去做吧。' },
+    { grade: '上 签', verse: '灯火可亲，日子清亮', meaning: '平凡日常里，藏着稳稳的幸福。' },
+    { grade: '中 签', verse: '慢慢来，比较快', meaning: '稳住节奏，属于你的不会缺席。' },
+    { grade: '中 签', verse: '所行化坦途，所求皆如愿', meaning: '把心事交给时间，会慢慢变好。' },
+    { grade: '吉 签', verse: '旧岁已展千重锦，新年再进百尺竿', meaning: '过去的都算数，未来值得期待。' },
+    { grade: '惊喜签', verse: '所有遗憾，都是惊喜的铺垫', meaning: '别灰心，好运正在包装中。' }
+  ];
+
+  var grade = document.getElementById('grade');
+  var verse = document.getElementById('verse');
+  var meaning = document.getElementById('meaning');
+  var card = document.getElementById('card');
+  var toastWrap = document.getElementById('toastWrap');
+  var current = null;
+
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    toastWrap.appendChild(el);
+    setTimeout(function () {
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); }, 320);
+    }, 1900);
+  }
+
+  function draw() {
+    var s = SIGNS[(Math.random() * SIGNS.length) | 0];
+    current = s;
+    card.classList.remove('flip');
+    void card.offsetWidth;
+    card.classList.add('flip');
+    grade.textContent = s.grade;
+    verse.textContent = s.verse;
+    meaning.textContent = s.meaning;
+  }
+
+  document.getElementById('drawBtn').addEventListener('click', draw);
+
+  document.getElementById('shareBtn').addEventListener('click', function () {
+    var text = current
+      ? '我的 2027 新年签【' + current.grade + '】' + current.verse + ' —— ' + current.meaning
+      : '2027 新年快乐，愿新年胜旧年！';
+    var full = text + ' ' + location.href;
+    if (navigator.share) {
+      navigator.share({ title: '新年签 2027', text: text, url: location.href }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(function () {
+        toast('祝福已复制，去分享吧');
+      }).catch(function () {
+        toast('请手动复制页面链接');
+      });
+    } else {
+      toast('请手动复制页面链接');
+    }
+  });
+})();
+</script>
+</body>
+</html>
