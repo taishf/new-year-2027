@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060f">
+<title>2027 烟花秀</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎆</text></svg>">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    color: #eaf1ff;
+    background:
+      radial-gradient(1100px 720px at 50% 118%, rgba(70, 108, 255, .28), transparent 68%),
+      radial-gradient(820px 520px at 10% -12%, rgba(158, 86, 255, .20), transparent 70%),
+      radial-gradient(760px 480px at 92% 2%, rgba(0, 196, 255, .16), transparent 70%),
+      linear-gradient(180deg, #04060f 0%, #0d1230 58%, #070a1c 100%);
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas#fw { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+
+  .hud { position: fixed; z-index: 3; top: max(5vh, 34px); left: 0; right: 0; text-align: center; pointer-events: none; }
+  .hud h1 {
+    margin: 0;
+    font-size: clamp(34px, 9vw, 76px);
+    font-weight: 800;
+    letter-spacing: .08em;
+    padding-left: .08em;
+    background: linear-gradient(180deg, #fff7d6 6%, #ffd76e 54%, #ffb02e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 10px 38px rgba(255, 190, 70, .32));
+  }
+  .hud p { margin: 10px 0 0; font-size: clamp(11px, 3vw, 14px); letter-spacing: .3em; color: rgba(196, 214, 255, .6); }
+
+  .controls {
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    bottom: max(22px, 4vh);
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+    max-width: 94vw;
+  }
+  .controls button, .controls a {
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: .06em;
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: 999px;
+    color: #e4edff;
+    text-decoration: none;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(160, 190, 255, .28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform .15s ease, background .2s ease, box-shadow .25s ease, border-color .2s ease;
+  }
+  .controls button:hover, .controls a:hover {
+    transform: translateY(-2px);
+    background: rgba(140, 180, 255, .18);
+    border-color: rgba(255, 215, 110, .45);
+  }
+  .controls button:active, .controls a:active { transform: scale(.97); }
+  .controls button.on {
+    color: #ffe7ab;
+    border-color: rgba(255, 215, 110, .55);
+    background: rgba(255, 190, 80, .14);
+  }
+  #boomBtn {
+    color: #3a2600;
+    font-weight: 700;
+    border: 1px solid rgba(255, 224, 150, .7);
+    background: linear-gradient(180deg, #ffeeb4 0%, #ffcd5c 52%, #ffb02e 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 16px 40px -20px rgba(255, 176, 46, .95);
+  }
+  #boomBtn:hover { filter: brightness(1.06); }
+  @media (prefers-reduced-motion: reduce) { .hud h1 { filter: none; } }
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+
+<div class="hud">
+  <h1>2027 烟花秀</h1>
+  <p>点 击 任 意 处 放 烟 花</p>
+</div>
+
+<div class="controls">
+  <button id="boomBtn" type="button">放一场鞭炮</button>
+  <button id="autoBtn" type="button" class="on">自动 开</button>
+  <button id="soundBtn" type="button">音效 关</button>
+  <a href="index.html">← 返回首页</a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('fw'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.floor(W * DPR);
+    cv.height = Math.floor(H * DPR);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  var PALETTE = [
+    '#fff2c4', '#ffe9a8', '#ffd76e', '#ffc247', '#ffffff', '#ffe3b0',
+    '#ff9ad6', '#ff7ab8', '#ff5fa2', '#ffb3c8',
+    '#ff6b5a', '#ff8a3d', '#ff4d7a', '#ffd0a0',
+    '#9fe8ff', '#66d9ff', '#4fc3f7', '#a8b8ff', '#7c9cff', '#c9e8ff',
+    '#c9a0ff', '#9d7bff', '#c08cff', '#9dffd0', '#7dffb0', '#b8ffd9'
+  ];
+  function pick(a) { return a[(Math.random() * a.length) | 0]; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function vividColor() {
+    var h = (Math.random() * 360) | 0;
+    var s = (82 + Math.random() * 16) | 0;
+    var l = (58 + Math.random() * 16) | 0;
+    return 'hsl(' + h + ',' + s + '%,' + l + '%)';
+  }
+  function pickColor() {
+    return Math.random() < 0.35 ? pick(PALETTE) : vividColor();
+  }
+
+  var rockets = [], parts = [];
+
+  function launch(tx, ty, opt) {
+    opt = opt || {};
+    var x = tx != null ? tx : rand(W * 0.15, W * 0.85);
+    var y = ty != null ? ty : rand(H * 0.12, H * 0.45);
+    rockets.push({
+      x: x, y: H + 10,
+      tx: x + rand(-40, 40), ty: y,
+      vy: opt.vy || rand(-13.5, -9.5),
+      color: opt.color || pickColor(),
+      big: !!opt.big
+    });
+  }
+
+  function burst(x, y, color, big) {
+    var n = big ? (150 + ((Math.random() * 90) | 0)) : (45 + ((Math.random() * 40) | 0));
+    var ring = Math.random() < (big ? 0.6 : 0.4);
+    var sp0 = big ? rand(3.2, 6.4) : rand(1.8, 3.6);
+    var main = Math.random() < 0.4 ? color : pickColor();
+    var alt = pickColor();
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * 2 * i / n + rand(-0.06, 0.06);
+      var sp = ring ? sp0 : rand(0.8, sp0 + 1.8);
+      var c = (i % 8 === 0) ? '#ffffff' : (i % 4 === 0 ? alt : main);
+      parts.push({
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, decay: rand(0.007, 0.016),
+        color: c, size: rand(1, big ? 3 : 2.4),
+        glim: Math.random() < 0.4,
+        trail: big && Math.random() < 0.5
+      });
+    }
+    for (var k = 0; k < (big ? 26 : 10); k++) {
+      parts.push({
+        x: x, y: y, px: x, py: y,
+        vx: rand(-2, 2), vy: rand(-2, 2),
+        life: 1, decay: rand(0.02, 0.045),
+        color: '#ffffff', size: rand(1, 2),
+        glim: false, trail: false
+      });
+    }
+    boom(big ? 1 : 0.5);
+  }
+
+  function firecracker(x, y) {
+    x = x != null ? x : rand(W * 0.2, W * 0.8);
+    y = y != null ? y : rand(H * 0.18, H * 0.5);
+    burst(x, y, pickColor(), true);
+    var n = 6 + ((Math.random() * 5) | 0), spread = Math.min(W, H) * 0.3;
+    for (var i = 0; i < n; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          var a = Math.random() * Math.PI * 2, r = 40 + Math.random() * spread;
+          burst(
+            Math.max(20, Math.min(W - 20, x + Math.cos(a) * r)),
+            Math.max(30, Math.min(H * 0.72, y + Math.sin(a) * r * 0.7)),
+            pickColor(), false
+          );
+        }, 160 + idx * (90 + Math.random() * 130));
+      })(i);
+    }
+  }
+
+  /* ---------------- 音效 ---------------- */
+  var actx = null, master = null, soundOn = false;
+
+  function audio() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0.5;
+      master.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return true;
+  }
+
+  function boom(k) {
+    if (!soundOn || !actx) return;
+    k = k || 1;
+    var t = actx.currentTime, dur = 0.4, sr = actx.sampleRate;
+    var buf = actx.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0), L = d.length;
+    for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.2);
+    var s = actx.createBufferSource();
+    s.buffer = buf;
+    var lp = actx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1100;
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.4 * k, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(lp); lp.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
+
+    var o = actx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.3);
+    var g2 = actx.createGain();
+    g2.gain.setValueAtTime(0.45 * k, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.32);
+  }
+
+  /* ---------------- 渲染循环 ---------------- */
+  var last = performance.now();
+
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = rockets.length - 1; i >= 0; i--) {
+      var r = rockets[i];
+      r.y += r.vy;
+      r.x += (r.tx - r.x) * 0.012;
+      ctx.beginPath();
+      ctx.fillStyle = r.color;
+      ctx.globalAlpha = 0.9;
+      ctx.arc(r.x, r.y, r.big ? 2.4 : 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (r.y <= r.ty || r.vy > -1) {
+        if (r.big) firecracker(r.x, r.y);
+        else burst(r.x, r.y, r.color, Math.random() < 0.25);
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j];
+      p.px = p.x; p.py = p.y;
+      p.vy += 0.045;
+      p.vx *= 0.985; p.vy *= 0.985;
+      p.x += p.vx; p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(j, 1); continue; }
+      ctx.globalAlpha = Math.max(p.life, 0) * (p.glim ? (0.5 + 0.5 * Math.random()) : 1);
+      if (p.trail) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(0.6, p.size * p.life * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 控制 ---------------- */
+  var auto = true, autoTimer = null;
+
+  function autoLoop() {
+    if (!auto) return;
+    firecracker();
+    autoTimer = setTimeout(autoLoop, 1200 + Math.random() * 1800);
+  }
+
+  document.getElementById('boomBtn').addEventListener('click', function () { firecracker(); });
+
+  var autoBtn = document.getElementById('autoBtn');
+  autoBtn.addEventListener('click', function () {
+    auto = !auto;
+    autoBtn.classList.toggle('on', auto);
+    autoBtn.textContent = '自动 ' + (auto ? '开' : '关');
+    if (auto) autoLoop(); else clearTimeout(autoTimer);
+  });
+
+  var soundBtn = document.getElementById('soundBtn');
+  var autoSound = true;
+  soundBtn.classList.add('on');
+  soundBtn.textContent = '音效 开';
+
+  soundBtn.addEventListener('click', function () {
+    autoSound = false;
+    if (!audio()) return;
+    soundOn = !soundOn;
+    soundBtn.classList.toggle('on', soundOn);
+    soundBtn.textContent = '音效 ' + (soundOn ? '开' : '关');
+    if (soundOn) boom(0.6);
+  });
+
+  function startSoundOnGesture() {
+    if (!autoSound) return;
+    autoSound = false;
+    if (audio()) {
+      soundOn = true;
+      soundBtn.classList.add('on');
+      soundBtn.textContent = '音效 开';
+      boom(0.6);
+    }
+    document.removeEventListener('pointerdown', startSoundOnGesture, true);
+    document.removeEventListener('keydown', startSoundOnGesture, true);
+  }
+
+  document.addEventListener('pointerdown', startSoundOnGesture, true);
+  document.addEventListener('keydown', startSoundOnGesture, true);
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.controls')) return;
+    firecracker(e.clientX, Math.max(e.clientY, H * 0.1));
+  });
+
+  window.addEventListener('resize', resize);
+
+  resize();
+  requestAnimationFrame(frame);
+  setTimeout(function () { firecracker(W * 0.3, H * 0.32); }, 200);
+  setTimeout(function () { firecracker(W * 0.72, H * 0.26); }, 650);
+  autoLoop();
+})();
+</script>
+</body>
+</html>
