@@ -696,7 +696,18 @@
   }
 
   /* ---------------- 烟花粒子系统 ---------------- */
-  var PALETTE = ['#ffe9a8', '#ffd76e', '#ffffff', '#ffb3a8', '#9fe8ff', '#a8b8ff', '#ff9ad6', '#9dffd0'];
+  var PALETTE = [
+    /* 金 / 暖白 */
+    '#fff2c4', '#ffe9a8', '#ffd76e', '#ffc247', '#ffffff', '#ffe3b0',
+    /* 粉 / 玫红 */
+    '#ff9ad6', '#ff7ab8', '#ff5fa2', '#ffb3c8',
+    /* 红 / 橙 */
+    '#ff6b5a', '#ff8a3d', '#ff4d7a', '#ffd0a0',
+    /* 青 / 蓝 */
+    '#9fe8ff', '#66d9ff', '#4fc3f7', '#a8b8ff', '#7c9cff', '#c9e8ff',
+    /* 紫 / 绿 */
+    '#c9a0ff', '#9d7bff', '#c08cff', '#9dffd0', '#7dffb0', '#b8ffd9'
+  ];
   function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
   var sparks = [];
