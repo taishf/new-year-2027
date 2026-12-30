@@ -225,6 +225,42 @@
   .giscus-wrap { margin-top: 4px; min-height: 120px; }
   .giscus-wrap iframe { width: 100%; border: none; }
 
+  .giscus-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 34px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px dashed rgba(150, 185, 255, .16);
+    transition: opacity .35s ease;
+  }
+  .giscus-loading.is-hidden { opacity: 0; }
+  .giscus-spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(150, 185, 255, .22);
+    border-top-color: rgba(170, 205, 255, .95);
+    animation: gb-spin .85s linear infinite;
+  }
+  @keyframes gb-spin { to { transform: rotate(360deg); } }
+  .giscus-loading p {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: .08em;
+    color: rgba(200, 215, 255, .66);
+  }
+  .giscus-loading .giscus-loading-hint {
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: rgba(160, 185, 240, .42);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .giscus-spinner { animation: none; }
+  }
+
   @media (max-width: 360px) {
     .cell { min-width: 52px; }
     .colon { display: none; }
@@ -262,7 +298,12 @@
 <section class="guestbook" id="guestbook" aria-label="新年留言板">
   <h2 class="gb-title">新年留言板</h2>
   <p class="gb-tip">留言统一保存在 GitHub Discussions，用 GitHub 账号登录即可写下祝福。</p>
-  <div class="giscus-wrap">
+  <div class="giscus-wrap" id="giscus-wrap">
+    <div class="giscus-loading" id="giscus-loading">
+      <span class="giscus-spinner" aria-hidden="true"></span>
+      <p>留言区加载中…</p>
+      <p class="giscus-loading-hint" id="giscus-hint">评论区托管在 GitHub，网络较慢时请稍等</p>
+    </div>
     <script src="https://giscus.app/client.js"
       data-repo="taishf/new-year-2027"
       data-repo-id="R_kgDOWnfwrQ"
@@ -579,6 +620,46 @@
     if (e.target.closest && e.target.closest('.cta, .guestbook')) return;
     launch(e.clientX, Math.max(e.clientY, H * 0.12));
   });
+
+  /* ---------------- 评论区加载占位 ---------------- */
+  (function () {
+    var wrap = document.getElementById('giscus-wrap');
+    var loading = document.getElementById('giscus-loading');
+    var hint = document.getElementById('giscus-hint');
+    if (!wrap || !loading) return;
+    var settled = false;
+
+    function hideLoading() {
+      if (settled) return;
+      settled = true;
+      loading.classList.add('is-hidden');
+      setTimeout(function () { loading.style.display = 'none'; }, 400);
+    }
+
+    function bindFrame() {
+      var frame = wrap.querySelector('iframe');
+      if (!frame) return false;
+      frame.addEventListener('load', hideLoading);
+      return true;
+    }
+
+    if (!bindFrame()) {
+      var mo = new MutationObserver(function () {
+        if (bindFrame()) mo.disconnect();
+      });
+      mo.observe(wrap, { childList: true, subtree: true });
+    }
+
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://giscus.app') return;
+      if (typeof e.data === 'string' && e.data.indexOf('giscus') !== -1) hideLoading();
+    });
+
+    setTimeout(function () {
+      if (settled) return;
+      hint.textContent = '网络较慢，评论区仍在加载，可稍后刷新页面';
+    }, 8000);
+  })();
 
   window.addEventListener('resize', function () {
     resize();
