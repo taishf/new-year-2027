@@ -11,7 +11,7 @@
   body {
     background: #04060f;
     color: #e8eeff;
-    overflow: hidden;
+    overflow-x: hidden;
     font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -63,16 +63,16 @@
 
   /* 主内容 */
   .wrap {
-    position: fixed;
-    inset: 0;
+    position: relative;
     z-index: 3;
+    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: clamp(14px, 2.6vh, 30px);
-    padding: max(24px, 5vh) 20px max(28px, 6vh);
-    overflow-y: auto;
+    padding: max(48px, 8vh) 20px max(40px, 7vh);
     text-align: center;
   }
 
@@ -194,6 +194,123 @@
     filter: drop-shadow(0 12px 40px rgba(90, 130, 255, .38));
   }
 
+  /* 留言板 */
+  .guestbook {
+    position: relative;
+    z-index: 3;
+    width: min(720px, calc(100% - 40px));
+    margin: 0 auto clamp(48px, 10vh, 96px);
+    padding: clamp(20px, 4vw, 32px);
+    border-radius: 24px;
+    text-align: left;
+    background: rgba(12, 18, 40, .55);
+    border: 1px solid rgba(150, 185, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 80px -52px rgba(80, 120, 255, .95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .gb-title {
+    margin: 0 0 6px;
+    font-size: clamp(17px, 4vw, 21px);
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #eef3ff;
+  }
+  .gb-tip {
+    margin: 0 0 18px;
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: rgba(170, 195, 255, .5);
+  }
+  .gb-form { display: flex; flex-direction: column; gap: 10px; }
+  .gb-input, .gb-textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: #eaf1ff;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(150, 185, 255, .18);
+    border-radius: 12px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .gb-textarea { min-height: 84px; line-height: 1.6; resize: vertical; }
+  .gb-input:focus, .gb-textarea:focus {
+    border-color: rgba(140, 180, 255, .65);
+    background: rgba(255, 255, 255, .08);
+  }
+  .gb-input::placeholder, .gb-textarea::placeholder { color: rgba(160, 185, 240, .4); }
+  .gb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .gb-count {
+    font-size: 12px;
+    letter-spacing: .05em;
+    font-variant-numeric: tabular-nums;
+    color: rgba(160, 185, 240, .45);
+  }
+  .gb-submit { margin: 0; padding: 10px 24px; font-size: 13px; }
+
+  .gb-list {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .gb-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(150, 185, 255, .1);
+  }
+  .gb-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1226;
+    background: linear-gradient(160deg, #cfe0ff, #8fb0ff);
+  }
+  .gb-body { flex: 1; min-width: 0; }
+  .gb-name {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #dfe9ff;
+  }
+  .gb-time {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .03em;
+    color: rgba(160, 185, 240, .42);
+  }
+  .gb-content {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(226, 236, 255, .82);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .gb-empty {
+    margin: 20px 0 0;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-align: center;
+    color: rgba(160, 185, 240, .4);
+  }
+
   @media (max-width: 360px) {
     .cell { min-width: 52px; }
     .colon { display: none; }
@@ -227,6 +344,21 @@
   <p class="wish" id="wish">愿新年，胜旧年。</p>
   <button class="cta" id="boom" type="button">点亮烟花</button>
 </main>
+
+<section class="guestbook" id="guestbook" aria-label="新年留言板">
+  <h2 class="gb-title">新年留言板</h2>
+  <p class="gb-tip">留言保存在本机浏览器中，换设备或清除缓存后会消失。</p>
+  <form class="gb-form" id="gb-form">
+    <input class="gb-input" id="gb-name" type="text" maxlength="12" placeholder="你的昵称（可留空，默认匿名）" autocomplete="off">
+    <textarea class="gb-textarea" id="gb-text" maxlength="120" placeholder="写下你的新年愿望…" required></textarea>
+    <div class="gb-bar">
+      <span class="gb-count"><b id="gb-count">0</b>/120</span>
+      <button class="cta gb-submit" type="submit">贴上留言</button>
+    </div>
+  </form>
+  <ul class="gb-list" id="gb-list"></ul>
+  <p class="gb-empty" id="gb-empty">还没有留言，做第一个吧。</p>
+</section>
 
 <script>
 (function () {
@@ -522,9 +654,101 @@
   });
 
   document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('.cta')) return;
+    if (e.target.closest && e.target.closest('.cta, .guestbook')) return;
     launch(e.clientX, Math.max(e.clientY, H * 0.12));
   });
+
+  /* ---------------- 留言板 ---------------- */
+  var GB_KEY = 'ny2027_messages';
+  var gbList = document.getElementById('gb-list');
+  var gbEmpty = document.getElementById('gb-empty');
+  var gbForm = document.getElementById('gb-form');
+  var gbName = document.getElementById('gb-name');
+  var gbText = document.getElementById('gb-text');
+  var gbCount = document.getElementById('gb-count');
+
+  function loadMsgs() {
+    try {
+      var raw = localStorage.getItem(GB_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Object.prototype.toString.call(arr) === '[object Array]' ? arr : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveMsgs(list) {
+    try {
+      localStorage.setItem(GB_KEY, JSON.stringify(list.slice(0, 200)));
+    } catch (err) { /* 存储不可用时静默跳过 */ }
+  }
+
+  function two(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) +
+      ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+
+  function renderMsgs() {
+    var list = loadMsgs();
+    gbList.innerHTML = '';
+    gbEmpty.style.display = list.length ? 'none' : 'block';
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var li = document.createElement('li');
+      li.className = 'gb-item';
+
+      var av = document.createElement('div');
+      av.className = 'gb-avatar';
+      av.textContent = (m.name || '匿').charAt(0);
+
+      var body = document.createElement('div');
+      body.className = 'gb-body';
+
+      var nameRow = document.createElement('div');
+      nameRow.className = 'gb-name';
+      var nameSpan = document.createElement('span');
+      nameSpan.textContent = m.name || '匿名';
+      var timeSpan = document.createElement('span');
+      timeSpan.className = 'gb-time';
+      timeSpan.textContent = fmtTime(m.time);
+      nameRow.appendChild(nameSpan);
+      nameRow.appendChild(timeSpan);
+
+      var content = document.createElement('p');
+      content.className = 'gb-content';
+      content.textContent = m.text;
+
+      body.appendChild(nameRow);
+      body.appendChild(content);
+      li.appendChild(av);
+      li.appendChild(body);
+      gbList.appendChild(li);
+    }
+  }
+
+  gbForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = gbText.value.trim();
+    if (!text) return;
+    var nick = gbName.value.trim().slice(0, 12) || '匿名';
+    var list = loadMsgs();
+    list.unshift({ name: nick, text: text.slice(0, 120), time: Date.now() });
+    saveMsgs(list);
+    renderMsgs();
+    gbText.value = '';
+    gbCount.textContent = '0';
+    gbList.scrollTop = 0;
+    burst(2);
+  });
+
+  gbText.addEventListener('input', function () {
+    gbCount.textContent = gbText.value.length;
+  });
+
+  renderMsgs();
 
   window.addEventListener('resize', function () {
     resize();
